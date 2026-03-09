@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  
+  <!-- WebXR Polyfill - must be FIRST before everything -->
+  <script>
+    var WebXRPolyfill = window.WebXRPolyfill || {};
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/webxr-polyfill@2.0.3/build/webxr-polyfill.js"></script>
+  <script>
+    // Initialize polyfill immediately
+    if (!navigator.xr) {
+      const polyfill = new WebXRPolyfill();
+      console.log('WebXR Polyfill activated');
+    }
+  </script>
+
+  <!-- A-Frame after polyfill -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.5.0/aframe.min.js"></script>
+
+  <!-- Android Chrome WebXR flags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta http-equiv="Permissions-Policy" 
+    content="xr-spatial-tracking=*, gyroscope=*, accelerometer=*, magnetometer=*" />
+
+  <title>MedVR — Patient Procedure Explainer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       LANDING / PROCEDURE SELECTION SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="landing-screen" class="screen active">
+    <div class="landing-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <header class="landing-header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" stroke="#00B4D8" stroke-width="2"/>
+          <path d="M16 9v14M9 16h14" stroke="#00B4D8" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>MedVR</span>
+      </div>
+      <p class="tagline">Patient Education System</p>
+    </header>
+
+    <main class="landing-main">
+      <div class="hero-text">
+        <h1>Understand Your<br/><em>Procedure</em></h1>
+        <p>Step inside your upcoming medical procedure in immersive VR. Ask questions with your voice — AI explains every step in plain language.</p>
+        <div class="how-it-works">
+          <div class="step"><span class="step-num">1</span><span>Insert phone into Cardboard headset</span></div>
+          <div class="step"><span class="step-num">2</span><span>Choose your procedure below</span></div>
+          <div class="step"><span class="step-num">3</span><span>Tap "Explain" anytime for AI voice guidance</span></div>
+        </div>
+      </div>
+
+      <div class="procedure-cards">
+        <div class="proc-card" data-procedure="cataract" onclick="selectProcedure('cataract')">
+          <div class="card-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="10" stroke="#00B4D8" stroke-width="2"/>
+              <circle cx="24" cy="24" r="4" fill="#00B4D8" opacity="0.4"/>
+              <path d="M4 24C4 24 12 10 24 10C36 10 44 24 44 24C44 24 36 38 24 38C12 38 4 24 4 24Z" stroke="#00B4D8" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Eye Surgery</span>
+            <h3>Cataract Surgery</h3>
+            <p>Replacement of cloudy lens with clear artificial implant to restore vision.</p>
+            <div class="card-meta">
+              <span class="meta-item"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5V6.5L8 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> 30–45 min</span>
+              <span class="meta-item pain low">Low Pain</span>
+            </div>
+          </div>
+          <div class="card-arrow">→</div>
+        </div>
+
+        <div class="proc-card" data-procedure="angioplasty" onclick="selectProcedure('angioplasty')">
+          <div class="card-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <path d="M24 8C24 8 14 14 14 24C14 34 24 40 24 40C24 40 34 34 34 24C34 14 24 8 24 8Z" stroke="#EF476F" stroke-width="2"/>
+              <path d="M16 24H32" stroke="#EF476F" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="3" fill="#EF476F" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Heart</span>
+            <h3>Coronary Angioplasty</h3>
+            <p>Minimally invasive procedure to open blocked coronary arteries using a balloon catheter.</p>
+            <div class="card-meta">
+              <span class="meta-item"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5V6.5L8 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> 1–2 hours</span>
+              <span class="meta-item pain medium">Mild Pain</span>
+            </div>
+          </div>
+          <div class="card-arrow">→</div>
+        </div>
+
+        <div class="proc-card" data-procedure="knee" onclick="selectProcedure('knee')">
+          <div class="card-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect x="18" y="6" width="12" height="16" rx="2" stroke="#06D6A0" stroke-width="2"/>
+              <rect x="18" y="26" width="12" height="16" rx="2" stroke="#06D6A0" stroke-width="2"/>
+              <ellipse cx="24" cy="24" rx="8" ry="6" stroke="#06D6A0" stroke-width="2"/>
+              <circle cx="24" cy="24" r="2" fill="#06D6A0" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-tag">Orthopedics</span>
+            <h3>Knee Replacement</h3>
+            <p>Replacement of damaged knee joint with metal and plastic implant to restore mobility.</p>
+            <div class="card-meta">
+              <span class="meta-item"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.5V6.5L8 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> 2–3 hours</span>
+              <span class="meta-item pain high">Managed Pain</span>
+            </div>
+          </div>
+          <div class="card-arrow">→</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="landing-footer">
+      <p>🔒 All data is private. AI explanations are for education only — always consult your physician.</p>
+    </footer>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       API KEY SETUP SCREEN
+  ══════════════════════════════════════════ -->
+ <div id="api-screen" class="screen">
+  <div class="api-overlay">
+    <div class="api-card">
+      <div class="api-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="8" y="18" width="24" height="16" rx="3" stroke="#00B4D8" stroke-width="2"/>
+          <path d="M13 18V13C13 9.69 15.69 7 20 7C24.31 7 27 9.69 27 13V18" stroke="#00B4D8" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="20" cy="26" r="2" fill="#00B4D8"/>
+        </svg>
+      </div>
+      <h2>Enter Your Gemini API Key</h2>
+      <p>Your API key is used only in this browser session and never stored or transmitted elsewhere.</p>
+
+      <div class="api-key-help">
+        <span>🔑</span>
+        <span>Get your free key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> → Get API Key</span>
+      </div>
+
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." autocomplete="off" />
+
+      <div class="api-actions">
+        <button class="btn-secondary" onclick="skipApiKey()">Use Demo Mode (no AI)</button>
+        <button class="btn-primary" onclick="saveApiKey()">Continue to VR →</button>
+      </div>
+      <p class="api-note">Don't have a key? <strong>Demo mode</strong> uses pre-written explanations for each procedure step.</p>
+    </div>
+  </div>
+</div>
+  <!-- ══════════════════════════════════════════
+       VR SCREEN — A-FRAME SCENE
+  ══════════════════════════════════════════ -->
+  <div id="vr-screen" class="screen">
+    <!-- HUD overlay (outside A-Frame, for desktop/2D view) -->
+    <div id="hud-overlay">
+      <div id="hud-top">
+        <button class="hud-back" onclick="goBack()">← Back</button>
+        <span id="hud-title">Cataract Surgery</span>
+        <button class="hud-vr-btn" id="enter-vr-btn" onclick="enterVR()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="3" stroke="white" stroke-width="2"/><circle cx="8.5" cy="14" r="2.5" stroke="white" stroke-width="1.5"/><circle cx="15.5" cy="14" r="2.5" stroke="white" stroke-width="1.5"/><path d="M2 14H4M20 14H22" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Cardboard VR
+        </button>
+      </div>
+
+      <div id="hud-step-bar">
+        <div id="step-indicators"></div>
+        <span id="step-label">Step 1 of 5</span>
+      </div>
+    </div>
+
+    <!-- Explain button overlay (2D mode) -->
+    <div id="explain-overlay">
+      <button id="explain-btn-2d" onclick="triggerExplanation()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/><path d="M12 8h.01M12 12v4" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        Explain This Step
+      </button>
+    </div>
+
+    <!-- AI response panel -->
+    <div id="ai-panel" class="hidden">
+      <div id="ai-panel-inner">
+        <div class="ai-header">
+          <div class="ai-pulse"></div>
+          <span id="ai-status">AI is analyzing...</span>
+          <button onclick="closeAiPanel()" class="ai-close">✕</button>
+        </div>
+        <div id="ai-text"></div>
+        <div id="ai-actions">
+          <button onclick="replayVoice()" id="replay-btn" class="hidden">🔊 Replay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A-Frame VR Scene -->
+    <a-scene
+      id="vr-scene"
+      embedded
+      webxr="
+        requiredFeatures: viewer;
+        optionalFeatures: local-floor, bounded-floor;
+        referenceSpaceType: local;
+        overlayElement: #hud-overlay
+      "
+      vr-mode-ui="
+        enabled: true;
+        enterVRButton: #enter-vr-btn;
+        enterARButton: false
+      "
+      renderer="
+        antialias: true;
+        colorManagement: true;
+        physicallyCorrectLights: true
+      "
+      device-orientation-permission-ui="enabled: true"
+      loading-screen="dotsColor: #00B4D8; backgroundColor: #0a0f1e">
+
+      <a-assets>
+        <!-- Placeholder video assets — swap with real .mp4 files in /videos/ folder -->
+        <video id="vid-cataract"    loop crossorigin="anonymous" playsinline></video>
+        <video id="vid-angioplasty" loop crossorigin="anonymous" playsinline></video>
+        <video id="vid-knee"        loop crossorigin="anonymous" playsinline></video>
+      </a-assets>
+
+      <!-- 360° Video Sphere -->
+      <a-videosphere id="vr-videosphere" src="#vid-cataract" rotation="0 180 0"></a-videosphere>
+
+      <!-- Ambient + directional light -->
+      <a-light type="ambient" color="#ffffff" intensity="0.6"></a-light>
+      <a-light type="directional" color="#90E0EF" intensity="0.4" position="1 2 -1"></a-light>
+
+      <!-- Step label panel -->
+      <a-entity id="vr-step-label"
+        geometry="primitive: rounded-rect; width: 2.4; height: 0.4; radius: 0.06"
+        material="color: #001a2c; opacity: 0.8; shader: flat"
+        position="0 2.6 -3"
+        text="value: Step 1 — Cloudy Lens; color: #90E0EF; align: center; width: 2.2; font: https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+      </a-entity>
+
+      <!-- Procedure Title panel -->
+      <a-entity id="vr-proc-title"
+        geometry="primitive: plane; width: 3; height: 0.5"
+        material="color: #0077B6; opacity: 0.85; shader: flat"
+        position="0 3.2 -3"
+        text="value: Cataract Surgery; color: white; align: center; width: 2.8; font: https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+      </a-entity>
+
+      <!-- EXPLAIN BUTTON (VR gaze-activated) -->
+      <a-entity id="vr-explain-btn"
+        class="vr-button"
+        geometry="primitive: rounded-rect; width: 1.6; height: 0.55; radius: 0.1"
+        material="color: #0077B6; opacity: 0.95; shader: flat"
+        position="0 1.0 -2.5"
+        text="value: 👁 Explain This Step; color: white; align: center; width: 1.4; font: https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+        animation__hover="property: material.color; to: #00B4D8; dur: 200; startEvents: mouseenter"
+        animation__hoverout="property: material.color; to: #0077B6; dur: 200; startEvents: mouseleave"
+        event-set__click="_event: click; _target: #vr-explain-btn; material.color: #48CAE4"
+        onclick-handler>
+      </a-entity>
+
+      <!-- Step navigation -->
+      <a-entity id="vr-prev-btn"
+        geometry="primitive: plane; width: 0.7; height: 0.45"
+        material="color: #001a2c; opacity: 0.85; shader: flat"
+        position="-2.2 1.0 -2.5"
+        text="value: ← Prev; color: #90E0EF; align: center; width: 0.6; font: https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+        animation__hover="property: material.color; to: #023e8a; dur: 200; startEvents: mouseenter"
+        animation__hoverout="property: material.color; to: #001a2c; dur: 200; startEvents: mouseleave"
+        onclick-handler-prev>
+      </a-entity>
+
+      <a-entity id="vr-next-btn"
+        geometry="primitive: plane; width: 0.7; height: 0.45"
+        material="color: #001a2c; opacity: 0.85; shader: flat"
+        position="2.2 1.0 -2.5"
+        text="value: Next →; color: #90E0EF; align: center; width: 0.6; font: https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+        animation__hover="property: material.color; to: #023e8a; dur: 200; startEvents: mouseenter"
+        animation__hoverout="property: material.color; to: #001a2c; dur: 200; startEvents: mouseleave"
+        onclick-handler-next>
+      </a-entity>
+
+      <!-- Progress dots -->
+      <a-entity id="vr-dots" position="0 0.4 -2.5"></a-entity>
+
+      <!-- Gaze-based cursor for Cardboard -->
+      <a-entity camera look-controls wasd-controls>
+        <a-cursor
+          id="vr-cursor"
+          fuse="true"
+          fuse-timeout="1500"
+          color="#00B4D8"
+          animation__click="property: scale; startEvents: click; easing: easeInCubic; dur: 150; from: 0.1 0.1 0.1; to: 1 1 1"
+          animation__fusing="property: scale; startEvents: fusing; easing: easeInCubic; dur: 1500; from: 1 1 1; to: 0.1 0.1 0.1"
+          animation__mouseleave="property: scale; startEvents: mouseleave; easing: easeInCubic; dur: 500; to: 1 1 1"
+          raycaster="objects: .vr-button, [onclick-handler], [onclick-handler-prev], [onclick-handler-next]">
+        </a-cursor>
+      </a-entity>
+
+    </a-scene>
+
+    <!-- Canvas for frame capture (hidden) -->
+    <canvas id="capture-canvas" style="display:none"></canvas>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

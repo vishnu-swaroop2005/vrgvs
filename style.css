@@ -1,0 +1,517 @@
+/* ═══════════════════════════════════════════
+   MedVR — Patient Procedure Explainer Styles
+═══════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-deep:   #0a0f1e;
+  --blue-mid:    #001a2c;
+  --blue-core:   #0077B6;
+  --blue-light:  #00B4D8;
+  --blue-pale:   #90E0EF;
+  --white:       #ffffff;
+  --red-accent:  #EF476F;
+  --green-accent:#06D6A0;
+  --text-muted:  #8baec4;
+  --card-bg:     rgba(0, 40, 70, 0.7);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--blue-deep);
+  color: var(--white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCREENS ─────────────────────────────── */
+.screen {
+  position: fixed; inset: 0;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════════
+   LANDING SCREEN
+══════════════════════════════════════════ */
+#landing-screen {
+  background: var(--blue-deep);
+  min-height: 100%;
+}
+
+/* Background decoration */
+.landing-bg {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+}
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #0077B6, transparent 70%);
+  top: -150px; right: -100px;
+  animation: float 12s ease-in-out infinite;
+}
+.orb-2 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, #00B4D8, transparent 70%);
+  bottom: 100px; left: -80px;
+  animation: float 9s ease-in-out infinite reverse;
+}
+.orb-3 {
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, #06D6A0, transparent 70%);
+  top: 40%; left: 50%;
+  animation: float 15s ease-in-out infinite;
+}
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,180,216,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,180,216,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-30px) scale(1.05); }
+}
+
+/* Header */
+.landing-header {
+  position: relative;
+  display: flex; align-items: center; gap: 16px;
+  padding: 24px 32px;
+  border-bottom: 1px solid rgba(0,180,216,0.15);
+  backdrop-filter: blur(8px);
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.3rem; font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+.tagline {
+  font-size: 0.78rem; font-weight: 400;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-left: auto;
+}
+
+/* Main content */
+.landing-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 40px;
+  gap: 48px;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hero-text {
+  text-align: center;
+  max-width: 600px;
+}
+.hero-text h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.hero-text h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, #00B4D8, #90E0EF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-text > p {
+  font-size: 1rem; color: var(--text-muted); line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.how-it-works {
+  display: flex; flex-direction: column; gap: 10px;
+  text-align: left;
+  background: rgba(0,40,70,0.5);
+  border: 1px solid rgba(0,180,216,0.15);
+  border-radius: 14px;
+  padding: 20px 24px;
+  backdrop-filter: blur(8px);
+}
+.step {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.9rem; color: var(--blue-pale);
+}
+.step-num {
+  width: 26px; height: 26px; flex-shrink: 0;
+  background: var(--blue-core);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 600;
+  font-family: var(--font-display);
+}
+
+/* Procedure cards */
+.procedure-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.proc-card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid rgba(0,180,216,0.15);
+  border-radius: 18px;
+  padding: 24px;
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: 16px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  backdrop-filter: blur(12px);
+}
+.proc-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0,180,216,0.45);
+  box-shadow: 0 20px 60px rgba(0,119,182,0.25);
+}
+.proc-card:active { transform: translateY(-2px); }
+
+.card-icon {
+  width: 72px; height: 72px;
+  background: rgba(0,20,40,0.6);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(0,180,216,0.2);
+}
+.card-body { flex: 1; }
+.card-tag {
+  font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--blue-light);
+  display: block; margin-bottom: 6px;
+}
+.card-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 8px; letter-spacing: -0.02em;
+}
+.card-body p {
+  font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.card-meta {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.meta-item {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.75rem; color: var(--text-muted);
+}
+.meta-item svg { opacity: 0.6; }
+.meta-item.pain {
+  padding: 2px 10px; border-radius: 20px;
+  font-weight: 500; font-size: 0.72rem;
+}
+.pain.low    { background: rgba(6,214,160,0.15); color: #06D6A0; border: 1px solid rgba(6,214,160,0.3); }
+.pain.medium { background: rgba(255,190,0,0.1); color: #FFB700; border: 1px solid rgba(255,190,0,0.3); }
+.pain.high   { background: rgba(239,71,111,0.1); color: #EF476F; border: 1px solid rgba(239,71,111,0.3); }
+
+.card-arrow {
+  position: absolute; top: 24px; right: 20px;
+  font-size: 1.2rem; color: var(--blue-light);
+  opacity: 0; transition: opacity 0.2s, transform 0.2s;
+}
+.proc-card:hover .card-arrow { opacity: 1; transform: translateX(4px); }
+
+/* Footer */
+.landing-footer {
+  position: relative;
+  text-align: center;
+  padding: 20px 24px;
+  border-top: 1px solid rgba(0,180,216,0.1);
+  font-size: 0.78rem; color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════════
+   API KEY SCREEN
+══════════════════════════════════════════ */
+#api-screen {
+  align-items: center;
+  justify-content: center;
+  background: rgba(10,15,30,0.95);
+  backdrop-filter: blur(20px);
+}
+.api-overlay {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.api-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(0,180,216,0.2);
+  border-radius: 22px;
+  padding: 40px 36px;
+  width: 100%; max-width: 460px;
+  text-align: center;
+  backdrop-filter: blur(16px);
+}
+.api-icon {
+  width: 72px; height: 72px;
+  background: rgba(0,20,40,0.7);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  border: 2px solid rgba(0,180,216,0.3);
+}
+.api-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem; margin-bottom: 10px;
+}
+.api-card > p {
+  font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;
+  margin-bottom: 24px;
+}
+.api-card input {
+  width: 100%;
+  background: rgba(0,10,25,0.8);
+  border: 1px solid rgba(0,180,216,0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--white);
+  font-family: monospace; font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+}
+.api-card input:focus { border-color: var(--blue-light); }
+.api-card input::placeholder { color: rgba(255,255,255,0.3); }
+
+.api-actions {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 16px;
+}
+.btn-primary, .btn-secondary {
+  padding: 12px 24px; border-radius: 10px;
+  font-family: var(--font-display); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; border: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue-core), var(--blue-light));
+  color: white;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(0,180,216,0.3);
+  color: var(--blue-pale);
+}
+.btn-secondary:hover {
+  border-color: var(--blue-light);
+  background: rgba(0,180,216,0.08);
+}
+.api-note {
+  font-size: 0.78rem; color: var(--text-muted); line-height: 1.5;
+}
+.api-note strong { color: var(--blue-pale); }
+
+/* ══════════════════════════════════════════
+   VR SCREEN
+══════════════════════════════════════════ */
+#vr-screen {
+  background: #000;
+  position: fixed; inset: 0;
+}
+
+/* A-Frame canvas fills screen */
+a-scene { width: 100% !important; height: 100% !important; }
+
+/* HUD overlay */
+#hud-overlay {
+  position: absolute; top: 0; left: 0; right: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+#hud-top {
+  display: flex; align-items: center;
+  padding: 14px 20px; gap: 12px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+  pointer-events: all;
+}
+.hud-back {
+  background: rgba(0,40,70,0.8); border: 1px solid rgba(0,180,216,0.3);
+  color: var(--blue-pale); padding: 8px 16px;
+  border-radius: 8px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.82rem;
+  transition: all 0.2s;
+}
+.hud-back:hover { background: rgba(0,60,100,0.9); }
+
+#hud-title {
+  font-family: var(--font-display); font-size: 1rem; font-weight: 600;
+  color: var(--white); flex: 1; text-align: center;
+}
+.hud-vr-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--blue-core); border: none;
+  color: white; padding: 8px 16px;
+  border-radius: 8px; cursor: pointer;
+  font-family: var(--font-body); font-size: 0.82rem; font-weight: 500;
+  transition: all 0.2s;
+}
+.hud-vr-btn:hover { background: var(--blue-light); }
+
+#hud-step-bar {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 8px 20px;
+  pointer-events: all;
+}
+#step-indicators { display: flex; gap: 6px; }
+.step-dot {
+  width: 28px; height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer; transition: all 0.3s;
+}
+.step-dot.active { background: var(--blue-light); }
+.step-dot.done   { background: rgba(0,180,216,0.5); }
+#step-label {
+  font-size: 0.78rem; color: var(--text-muted);
+}
+
+/* Explain button */
+#explain-overlay {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+#explain-btn-2d {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--blue-core), var(--blue-light));
+  border: none; color: white;
+  padding: 16px 32px; border-radius: 50px;
+  font-family: var(--font-display); font-size: 1rem; font-weight: 600;
+  cursor: pointer; box-shadow: 0 8px 32px rgba(0,119,182,0.5);
+  transition: all 0.25s;
+  white-space: nowrap;
+}
+#explain-btn-2d:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,119,182,0.65);
+}
+#explain-btn-2d:active { transform: translateY(-1px); }
+#explain-btn-2d:disabled {
+  opacity: 0.5; cursor: not-allowed; transform: none;
+}
+
+/* AI Panel */
+#ai-panel {
+  position: absolute; bottom: 100px; left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 48px); max-width: 600px;
+  z-index: 200;
+  animation: slideUp 0.35s ease;
+}
+#ai-panel.hidden { display: none; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+#ai-panel-inner {
+  background: rgba(0,15,35,0.96);
+  border: 1px solid rgba(0,180,216,0.35);
+  border-radius: 18px;
+  padding: 20px 24px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.ai-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}
+.ai-pulse {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--blue-light);
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(0,180,216,0.6); }
+  70%  { box-shadow: 0 0 0 8px rgba(0,180,216,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,180,216,0); }
+}
+#ai-status {
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--blue-light); text-transform: uppercase; letter-spacing: 0.08em;
+  flex: 1;
+}
+.ai-close {
+  background: rgba(255,255,255,0.1); border: none; color: var(--text-muted);
+  width: 28px; height: 28px; border-radius: 50%;
+  cursor: pointer; font-size: 0.75rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.ai-close:hover { background: rgba(255,255,255,0.2); color: white; }
+
+#ai-text {
+  font-size: 0.97rem; line-height: 1.75;
+  color: #d0e8f5;
+  min-height: 40px;
+}
+
+#ai-actions { margin-top: 14px; }
+#replay-btn {
+  background: rgba(0,40,70,0.8);
+  border: 1px solid rgba(0,180,216,0.25);
+  color: var(--blue-pale);
+  padding: 8px 18px; border-radius: 8px;
+  cursor: pointer; font-size: 0.85rem;
+  transition: all 0.2s;
+}
+#replay-btn:hover { background: rgba(0,70,120,0.8); }
+#replay-btn.hidden { display: none; }
+
+/* ── Utility ──────────────────────────── */
+.hidden { display: none !important; }
+
+/* ── Responsive ───────────────────────── */
+@media (max-width: 600px) {
+  .landing-main { padding: 32px 16px 28px; }
+  .how-it-works { padding: 16px 18px; }
+  .api-card { padding: 28px 20px; }
+  #explain-btn-2d { font-size: 0.9rem; padding: 14px 24px; }
+  #ai-panel { bottom: 80px; }
+}
+
+/* VR mode — hide HUD when fully in headset */
+.a-enter-vr #hud-overlay,
+.a-enter-vr #explain-overlay,
+.a-enter-vr #ai-panel {
+  display: none;
+}
