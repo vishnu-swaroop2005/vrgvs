@@ -124,6 +124,12 @@ function showScreen(id) {
   requestAnimationFrame(() => {
     screen.classList.add('active');
     screen.style.opacity = '1';
+
+    if (id === 'vr-screen') {
+      const scene = document.getElementById('vr-scene');
+      if (scene && scene.resize) scene.resize();
+      window.dispatchEvent(new Event('resize'));
+    }
   });
 }
 
@@ -206,6 +212,9 @@ function initVRScene() {
 
   // Register A-Frame click handlers
   registerVRHandlers();
+
+  // Ensure WebXR is initialised when scene is ready
+  setTimeout(initWebXR, 500);
 }
 
 function setVRText(entityId, value) {
@@ -388,13 +397,7 @@ Use simple language. Keep it under 120 words.`;
 
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${openAIKey}`,
-    
     {
-       method: 'POST',
-       headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': AIzaSyBvjLKYbOZtVh2FymoyCL0J7Qkya32fQuk
-    },
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -403,12 +406,10 @@ Use simple language. Keep it under 120 words.`;
             {
               inline_data: {
                 mime_type: 'image/jpeg',
-                data: imageBase64        // ← base64 screenshot goes here
+                data: imageBase64
               }
             },
-            {
-              text: prompt               // ← your question goes here
-            }
+            { text: prompt }
           ]
         }]
       })
@@ -502,38 +503,8 @@ window.speechSynthesis?.addEventListener?.('voiceschanged', () => {});
 //  VR — ENTER CARDBOARD
 // ══════════════════════════════════════════
 
-// ══════════════════════════════════════════
-//  WEBXR ANDROID SETUP
-// ══════════════════════════════════════════
-
 let xrSession   = null;
 let xrRefSpace  = null;
-
-async function initWebXR() {
-  console.log('Initialising WebXR...');
-
-  // Check if WebXR exists
-  if (!navigator.xr) {
-    console.warn('WebXR not found — polyfill may not have loaded');
-    showNotification('WebXR not available on this browser', 'warn');
-    return;
-  }
-
-  // Check immersive-vr support (Cardboard / headset)
-  try {
-    const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
-    console.log('immersive-vr supported:', vrSupported);
-
-    if (vrSupported) {
-      showNotification('✓ VR headset supported', 'info');
-      document.getElementById('enter-vr-btn').style.background = '#06D6A0';
-    } else {
-      showNotification('VR not supported — try Chrome on Android', 'warn');
-    }
-  } catch (err) {
-    console.error('WebXR check failed:', err);
-  }
-}
 
 async function enterVR() {
   const scene = document.getElementById('vr-scene');
@@ -639,69 +610,48 @@ function onExitVR() {
 }
 
 // ── A-Frame VR event listeners ─────────────
-document.addEventListener('DOMContentLoaded', () => {
-  const scene = document.getElementById('vr-scene');
-  if (!scene) return;
-
-  scene.addEventListener('enter-vr', onEnterVR);
-  scene.addEventListener('exit-vr',  onExitVR);
-
-  // Run WebXR check after A-Frame loads
-  scene.addEventListener('loaded', () => {
-    console.log('A-Frame scene loaded');
-    initWebXR();
-  });
-});
-
-// ══════════════════════════════════════════
-//  WEBXR EXPLICIT SETUP
-// ══════════════════════════════════════════
+let vrListenersRegistered = false;
 
 async function initWebXR() {
-  // Check if WebXR is available
   if (!navigator.xr) {
     console.warn('WebXR not available — falling back to A-Frame device orientation');
     return;
   }
 
-  // Check Cardboard (immersive-vr) support
-  const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
-  console.log('WebXR immersive-vr supported:', vrSupported);
+  try {
+    const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+    console.log('WebXR immersive-vr supported:', vrSupported);
 
-  if (vrSupported) {
-    // Show VR button
-    document.getElementById('enter-vr-btn').style.display = 'flex';
-    showNotification('VR headset detected ✓', 'info');
-  } else {
-    // Fallback to inline (gyroscope only, no split screen)
-    const inlineSupported = await navigator.xr.isSessionSupported('inline');
-    console.log('WebXR inline supported:', inlineSupported);
-    showNotification('Cardboard VR not detected — using gyroscope mode', 'info');
+    if (vrSupported) {
+      document.getElementById('enter-vr-btn').style.display = 'flex';
+      showNotification('VR headset detected', 'info');
+    } else {
+      const inlineSupported = await navigator.xr.isSessionSupported('inline');
+      console.log('WebXR inline supported:', inlineSupported);
+      showNotification('Cardboard VR not detected — using gyroscope mode', 'info');
+    }
+  } catch (err) {
+    console.error('WebXR check failed:', err);
   }
 
-  // Listen for VR session start/end
-  const scene = document.getElementById('vr-scene');
-  if (scene) {
-    scene.addEventListener('enter-vr', () => {
-      console.log('Entered VR mode');
-      document.getElementById('explain-overlay').style.display = 'none';
-      document.getElementById('hud-overlay').style.display = 'none';
-    });
-
-    scene.addEventListener('exit-vr', () => {
-      console.log('Exited VR mode');
-      document.getElementById('explain-overlay').style.display = 'block';
-      document.getElementById('hud-overlay').style.display = 'block';
-    });
+  if (!vrListenersRegistered) {
+    const scene = document.getElementById('vr-scene');
+    if (scene) {
+      scene.addEventListener('enter-vr', onEnterVR);
+      scene.addEventListener('exit-vr', onExitVR);
+    }
+    vrListenersRegistered = true;
   }
 }
 
-// Run WebXR init when VR screen is shown
-const originalInitVRScene = initVRScene;
-window.initVRScene = function() {
-  originalInitVRScene();
-  setTimeout(initWebXR, 500); // wait for A-Frame to load
-};
+document.addEventListener('DOMContentLoaded', () => {
+  const scene = document.getElementById('vr-scene');
+  if (!scene) return;
+  scene.addEventListener('loaded', () => {
+    console.log('A-Frame scene loaded');
+    initWebXR();
+  });
+});
 
 // ══════════════════════════════════════════
 //  UTILITY
